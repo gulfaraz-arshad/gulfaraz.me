@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+          content="Replace untyped associative arrays in Laravel services and queued jobs with strict-typed PHP 8.2+ final readonly DTO classes and fromArray() hydrators.">
+    <meta property="og:title" content="Replacing Associative Arrays with PHP 8.2+ Readonly DTOs in Laravel | Gulfaraz Arshad">
+    <meta property="og:description" content="Eliminate undefined array key bugs across Laravel Actions, FormRequests, and Horizon jobs using final readonly DTOs.">
+    <meta property="og:image" content="https://gulfaraz.me/gulfaraz.jpg">
+    <title>Replacing Associative Arrays with PHP 8.2+ Readonly DTOs in Laravel | Gulfaraz Arshad</title>
+    <link rel="canonical" href="https://gulfaraz.me/blog/php-82-readonly-dtos-in-laravel.html">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='28' fill='%23ffffff'%3EGA%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WY7ETR9GRB"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-WY7ETR9GRB');
+    </script>
+
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9972929677112087"
+            crossorigin="anonymous"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        h1, h2, h3, .brand { font-family: 'Syne', sans-serif; }
+        .gradient-text {
+            background: linear-gradient(90deg, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bg-grid {
+            background-color: #09090b;
+            background-image: linear-gradient(rgba(59, 130, 246, 0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(59, 130, 246, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+        .glow-blob {
+            position: fixed;
+            top: -200px;
+            right: -200px;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp 0.7s ease both; }
+        .delay-1 { animation-delay: 0.1s; }
+        .skill-pill {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
+        }
+        .nav-link { color: #94a3b8; font-size: 13px; font-weight: 500; transition: color 0.2s; }
+        .nav-link:hover { color: #e2e8f0; }
+    </style>
+</head>
+<body class="bg-grid text-slate-200 antialiased selection:bg-blue-500/30 min-h-screen relative">
+
+<div class="glow-blob"></div>
+
+<div class="max-w-5xl mx-auto px-6 relative z-10">
+
+    <nav class="flex justify-between items-center py-10 fade-up">
+        <div class="brand text-lg font-bold tracking-tight text-white"><a href="/">gulfaraz.me</a></div>
+        <div class="flex items-center gap-6">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/blog/" class="nav-link text-blue-400">Blog</a>
+            <a href="https://tools.gulfaraz.me/" target="_blank" rel="noopener" class="nav-link">Dev Tools &nearr;</a>
+            <a href="/#contact" class="nav-link">Contact</a>
+            <a href="https://github.com/gulfaraz-arshad" target="_blank" rel="noopener" class="nav-link hidden sm:flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                </svg>
+                GitHub
+            </a>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto py-8 pb-20 fade-up delay-1">
+        <article>
+            <header class="mb-10 pb-8 border-b border-slate-800">
+                <a href="/blog/" class="inline-flex items-center gap-2 text-xs font-semibold text-blue-400 hover:text-blue-300 uppercase tracking-widest mb-6">
+                    &larr; Back to All Articles
+                </a>
+                <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-white leading-tight mb-5">
+                    Replacing Associative Arrays with <span class="gradient-text">PHP 8.2+ Readonly DTOs</span> in Laravel
+                </h1>
+                <div class="flex flex-wrap items-center gap-4 text-xs text-slate-400 mb-5">
+                    <span>By <strong class="text-white">Gulfaraz Arshad</strong></span>
+                    <span>&bull;</span>
+                    <span>Published December 5, 2026</span>
+                    <span>&bull;</span>
+                    <span>7 min read</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <span class="skill-pill">PHP 8.2 / 8.4</span>
+                    <span class="skill-pill">Laravel Architecture</span>
+                    <span class="skill-pill">Strict Typing</span>
+                    <span class="skill-pill">DTO Pattern</span>
+                </div>
+            </header>
+
+            <div class="space-y-6 text-slate-300 leading-relaxed text-[15px]">
+                <h2 class="text-2xl font-bold text-white pt-4">The Cost of Passing <code class="text-blue-400">array $data</code> Everywhere</h2>
+                <p>
+                    In many Laravel codebases, <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">$request-&gt;validated()</code> returns a raw associative array that gets forwarded into an Action class, serialized into a Redis queued job, and unpacked inside a third-party API client. Six months later, renaming a single key or receiving an unexpected <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">null</code> from a webhook payload triggers <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">Undefined array key</code> exceptions in production workers.
+                </p>
+                <p>
+                    Since PHP 8.2 introduced <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">readonly</code> classes, you can replace fragile array contracts with immutable, zero-boilerplate Data Transfer Objects that give PhpStorm, Laravel Idea, and PHPStan complete static visibility.
+                </p>
+
+                <h2 class="text-2xl font-bold text-white pt-6">1. Anatomy of a Production <code class="text-blue-400">final readonly</code> DTO</h2>
+                <p>
+                    Marking the entire class <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">final readonly</code> automatically makes every promoted constructor property immutable without repeating the <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">readonly</code> keyword on each field:
+                </p>
+
+                <pre class="bg-slate-950 border border-slate-800 rounded-2xl p-5 overflow-x-auto text-xs text-slate-200 leading-relaxed"><code>&lt;?php
+
+declare(strict_types=1);
+
+namespace App\DataTransferObjects;
+
+use App\Http\Requests\DispatchSmsRequest;
+
+final readonly class SmsDispatchData
+{
+    public function __construct(
+        public int $accountId,
+        public string $recipient,
+        public string $messageBody,
+        public ?string $callbackUrl = null,
+        public bool $priority = false,
+    ) {}
+
+    public static function fromRequest(DispatchSmsRequest $request): self
+    {
+        return new self(
+            accountId: (int) $request-&gt;user()-&gt;account_id,
+            recipient: (string) $request-&gt;validated('recipient'),
+            messageBody: (string) $request-&gt;validated('message'),
+            callbackUrl: $request-&gt;validated('callback_url'),
+            priority: (bool) $request-&gt;boolean('priority'),
+        );
+    }
+
+    /** @param array&lt;string, mixed&gt; $payload */
+    public static function fromArray(array $payload): self
+    {
+        return new self(
+            accountId: (int) $payload['account_id'],
+            recipient: (string) $payload['recipient'],
+            messageBody: (string) $payload['message_body'],
+            callbackUrl: isset($payload['callback_url']) ? (string) $payload['callback_url'] : null,
+            priority: (bool) ($payload['priority'] ?? false),
+        );
+    }
+}</code></pre>
+
+                <h2 class="text-2xl font-bold text-white pt-6">2. Clean Integration with FormRequests, Actions &amp; Jobs</h2>
+                <p>
+                    When your controller converts validated input at the HTTP boundary, downstream Action classes and Horizon jobs never touch raw request arrays:
+                </p>
+
+                <pre class="bg-slate-950 border border-slate-800 rounded-2xl p-5 overflow-x-auto text-xs text-slate-200 leading-relaxed"><code>// Controller
+public function store(DispatchSmsRequest $request, QueueOutboundSmsAction $action): JsonResponse
+{
+    $queuedMessage = $action-&gt;execute(
+        SmsDispatchData::fromRequest($request)
+    );
+
+    return response()-&gt;json(['id' =&gt; $queuedMessage-&gt;id], 202);
+}
+
+// Action Class
+final readonly class QueueOutboundSmsAction
+{
+    public function execute(SmsDispatchData $data): OutboundMessage
+    {
+        $record = OutboundMessage::create([
+            'account_id' =&gt; $data-&gt;accountId,
+            'recipient' =&gt; $data-&gt;recipient,
+            'body' =&gt; $data-&gt;messageBody,
+        ]);
+
+        SendCarrierSmsJob::dispatch($record-&gt;id, $data)
+            -&gt;onQueue($data-&gt;priority ? 'high-priority' : 'default');
+
+        return $record;
+    }
+}</code></pre>
+
+                <h2 class="text-2xl font-bold text-white pt-6">3. Serialization Gotchas with Queued Jobs</h2>
+                <p>
+                    Laravel serializes job constructor arguments into Redis or the database queue. Scalar properties (<code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">int</code>, <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">string</code>, <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">bool</code>, <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">array</code>, backed <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">enum</code>) inside a <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">readonly</code> DTO serialize cleanly via PHP's native serializer with minimal payload overhead.
+                </p>
+                <p>
+                    Avoid embedding full Eloquent models or unserializable closures inside DTOs—store the integer or ULID foreign key (<code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">public int $accountId</code>) instead so queued payloads stay compact and immune to stale model state.
+                </p>
+
+                <!-- Inline Tool CTA -->
+                <div class="my-8 p-6 rounded-2xl bg-blue-950/30 border border-blue-500/30 space-y-3">
+                    <div class="text-[11px] font-bold uppercase tracking-widest text-blue-400">Free Browser Utility</div>
+                    <h3 class="text-lg font-bold text-white">Convert Any JSON Payload to a PHP 8.2+ Readonly DTO</h3>
+                    <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+                        Integrating a webhook or REST API? Paste any sample JSON response into our client-side <strong>JSON to PHP 8.2+ Readonly DTO Generator</strong> to scaffold strict-typed classes and <code class="text-cyan-300">fromArray()</code> hydrators instantly.
+                    </p>
+                    <a href="https://tools.gulfaraz.me/tools/json-to-laravel-dto.html" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors">
+                        Open JSON to Readonly DTO Generator &rarr;
+                    </a>
+                </div>
+
+                <h2 class="text-2xl font-bold text-white pt-6">Key Takeaways</h2>
+                <ul class="list-disc pl-6 space-y-2.5 text-slate-300">
+                    <li><strong class="text-white">Validate once, trust everywhere:</strong> Keep validation rules inside <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">FormRequest</code> classes and hydrate a <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">final readonly</code> DTO immediately afterward.</li>
+                    <li><strong class="text-white">Use named arguments in hydrators:</strong> Named constructor arguments inside <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">fromArray()</code> prevent silent argument-order mismatches when adding new fields.</li>
+                    <li><strong class="text-white">Keep DTOs free of database I/O:</strong> A DTO should hold immutable state and pure mapping methods—leave queries and side effects to dedicated Action classes.</li>
+                </ul>
+            </div>
+
+            <div class="mt-14 p-6 rounded-3xl bg-slate-900/40 border border-slate-800 flex flex-col sm:flex-row items-center gap-6">
+                <img src="/gulfaraz.jpg" alt="Gulfaraz Arshad" class="w-16 h-16 rounded-full object-cover border-2 border-blue-500/40">
+                <div>
+                    <h3 class="text-base font-bold text-white mb-1">Written by Gulfaraz Arshad</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Software Developer at Cruise Brains specializing in Laravel, PHP 8.4, MySQL 8.4 performance optimization, and high-throughput API architectures. Explore free browser utilities at <a href="https://tools.gulfaraz.me/" class="text-blue-400 hover:underline">tools.gulfaraz.me</a>.
+                    </p>
+                </div>
+            </div>
+        </article>
+    </main>
+
+    <footer class="py-10 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-6 text-slate-500 text-xs">
+        <div class="flex flex-col gap-2">
+            <span>&copy; 2026 Gulfaraz Arshad &mdash; Multan, Pakistan</span>
+            <span class="flex items-center gap-2">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                B.B. Information Technology Student @ VU Pakistan
+            </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-5">
+            <a href="/blog/" class="hover:text-slate-300 transition-colors">Blog</a>
+            <a href="https://tools.gulfaraz.me/" target="_blank" rel="noopener" class="hover:text-slate-300 transition-colors">Dev Tools</a>
+            <a href="https://github.com/gulfaraz-arshad" target="_blank" rel="noopener" class="hover:text-slate-300 transition-colors">GitHub</a>
+            <a href="https://pk.linkedin.com/in/gulfaraz-arshad-082323282" target="_blank" rel="noopener" class="hover:text-slate-300 transition-colors">LinkedIn</a>
+            <a href="/privacy-policy.html" class="hover:text-slate-300 transition-colors">Privacy Policy</a>
+        </div>
+    </footer>
+
+</div>
+
+</body>
+</html>
