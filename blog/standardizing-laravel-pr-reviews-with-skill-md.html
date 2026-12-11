@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+          content="How to encode Laravel PR review checklists, N+1 query detection, and MySQL 8.4 ALGORITHM=INSTANT migration rules into portable SKILL.md playbooks for AI coding agents.">
+    <meta property="og:title" content="Standardizing Laravel PR Reviews & MySQL Migrations with SKILL.md | Gulfaraz Arshad">
+    <meta property="og:description" content="Turn tribal backend review standards into version-controlled SKILL.md playbooks for Claude Code, Cursor, and Gemini CLI.">
+    <meta property="og:image" content="https://gulfaraz.me/gulfaraz.jpg">
+    <title>Standardizing Laravel PR Reviews &amp; MySQL Migrations with SKILL.md | Gulfaraz Arshad</title>
+    <link rel="canonical" href="https://gulfaraz.me/blog/standardizing-laravel-pr-reviews-with-skill-md.html">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='28' fill='%23ffffff'%3EGA%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WY7ETR9GRB"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-WY7ETR9GRB');
+    </script>
+
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9972929677112087"
+            crossorigin="anonymous"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        h1, h2, h3, .brand { font-family: 'Syne', sans-serif; }
+        .gradient-text {
+            background: linear-gradient(90deg, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bg-grid {
+            background-color: #09090b;
+            background-image: linear-gradient(rgba(59, 130, 246, 0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(59, 130, 246, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+        .glow-blob {
+            position: fixed;
+            top: -200px;
+            right: -200px;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp 0.7s ease both; }
+        .delay-1 { animation-delay: 0.1s; }
+        .skill-pill {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
+        }
+        .nav-link { color: #94a3b8; font-size: 13px; font-weight: 500; transition: color 0.2s; }
+        .nav-link:hover { color: #e2e8f0; }
+    </style>
+</head>
+<body class="bg-grid text-slate-200 antialiased selection:bg-blue-500/30 min-h-screen relative">
+
+<div class="glow-blob"></div>
+
+<div class="max-w-5xl mx-auto px-6 relative z-10">
+
+    <nav class="flex justify-between items-center py-10 fade-up">
+        <div class="brand text-lg font-bold tracking-tight text-white"><a href="/">gulfaraz.me</a></div>
+        <div class="flex items-center gap-6">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/blog/" class="nav-link text-blue-400">Blog</a>
+            <a href="https://tools.gulfaraz.me/" target="_blank" rel="noopener" class="nav-link">Dev Tools &nearr;</a>
+            <a href="/#contact" class="nav-link">Contact</a>
+            <a href="https://github.com/gulfaraz-arshad" target="_blank" rel="noopener" class="nav-link hidden sm:flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                </svg>
+                GitHub
+            </a>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto py-8 pb-20 fade-up delay-1">
+        <article>
+            <header class="mb-10 pb-8 border-b border-slate-800">
+                <a href="/blog/" class="inline-flex items-center gap-2 text-xs font-semibold text-blue-400 hover:text-blue-300 uppercase tracking-widest mb-6">
+                    &larr; Back to All Articles
+                </a>
+                <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-white leading-tight mb-5">
+                    Standardizing Laravel PR Reviews &amp; MySQL Checks with <span class="gradient-text">SKILL.md</span>
+                </h1>
+                <div class="flex flex-wrap items-center gap-4 text-xs text-slate-400 mb-5">
+                    <span>By <strong class="text-white">Gulfaraz Arshad</strong></span>
+                    <span>&bull;</span>
+                    <span>Published December 8, 2026</span>
+                    <span>&bull;</span>
+                    <span>7 min read</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <span class="skill-pill">Agent Skills</span>
+                    <span class="skill-pill">Laravel Code Review</span>
+                    <span class="skill-pill">MySQL DDL</span>
+                    <span class="skill-pill">Developer Workflow</span>
+                </div>
+            </header>
+
+            <div class="space-y-6 text-slate-300 leading-relaxed text-[15px]">
+                <h2 class="text-2xl font-bold text-white pt-4">Why Generic AI Code Reviews Miss Production Bugs</h2>
+                <p>
+                    When an engineering team maintains multi-million row MySQL 8.4 tables alongside high-throughput Laravel Horizon queues, generic AI review prompts catch syntax typos while missing the exact issues that cause production incidents: an unbounded <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">whereIn()</code> query against an 80-million-row table, a migration that triggers a blocking <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">COPY</code> rebuild instead of <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">ALGORITHM=INSTANT</code>, or a queued job missing idempotency guards.
+                </p>
+                <p>
+                    The open <strong class="text-white">Agent Skills specification</strong> (<code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">SKILL.md</code>) solves this by letting you commit focused, token-budgeted markdown playbooks directly into your repository (<code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">.claude/skills/</code>, <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">.cursor/skills/</code>, or <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">.agents/skills/</code>) so every developer's coding assistant enforces the same standards automatically.
+                </p>
+
+                <h2 class="text-2xl font-bold text-white pt-6">1. Progressive Disclosure &amp; Token Budgeting</h2>
+                <p>
+                    Instead of stuffing a 3,000-line style guide into every prompt—which wastes context window tokens and dilutes model attention—<code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">SKILL.md</code> uses progressive disclosure:
+                </p>
+                <ul class="list-disc pl-6 space-y-2.5 text-slate-300">
+                    <li><strong class="text-white">Startup metadata (~50–80 tokens):</strong> At session start, the agent reads only the YAML frontmatter (<code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">name</code> and <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">description</code>).</li>
+                    <li><strong class="text-white">On-demand activation (&lt; 5,000 tokens):</strong> The full step-by-step checklist loads into context only when your prompt matches the trigger phrasing (e.g., <em>"Review this PR diff"</em> or <em>"Check this database migration"</em>).</li>
+                </ul>
+
+                <h2 class="text-2xl font-bold text-white pt-6">2. Production <code class="text-blue-400">laravel-pr-review</code> Playbook</h2>
+                <p>
+                    Save this playbook at <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">.agents/skills/laravel-pr-review/SKILL.md</code> in your repository root:
+                </p>
+
+                <pre class="bg-slate-950 border border-slate-800 rounded-2xl p-5 overflow-x-auto text-xs text-slate-200 leading-relaxed"><code>---
+name: laravel-pr-review
+description: Reviews Laravel pull requests for N+1 queries, unbounded whereIn clauses, blocking MySQL 8.4 DDL migrations, missing FormRequest policies, and queue job idempotency. Use when reviewing PHP/Laravel diffs, PRs, or database migrations.
+license: MIT
+compatibility: Designed for Laravel 11/12 &amp; PHP 8.2+ repositories with MySQL 8.4.
+---
+
+# Laravel PR Review
+
+## Step-by-Step Instructions
+1. Inspect modified files via `git diff` and classify touched controllers, FormRequests, Actions, queued jobs, and migrations.
+2. Flag any Eloquent loop missing eager loading (`with()`) or unbounded `whereIn()` arrays on high-volume tables—recommend `whereExists` subqueries or keyset pagination (`lazyById()`).
+3. Audit every migration in `database/migrations/` for MySQL 8.4 `ALGORITHM=INSTANT` compatibility and verify composite indexes follow Equality -&gt; Sort -&gt; Range order.
+4. Verify FormRequest validation rules, Policy/Gate authorization checks, and `$fillable` mass-assignment guards on new endpoints.
+5. Check queued jobs for `$tries`, `$backoff`, and Redis atomic lock idempotency before approving.
+
+## Guardrails &amp; Failure Modes
+- Do not rewrite unrelated formatting or rename public service methods unless fixing a bug.
+- Flag missing feature or unit tests explicitly when business logic changes.</code></pre>
+
+                <!-- Inline Tool CTA -->
+                <div class="my-8 p-6 rounded-2xl bg-blue-950/30 border border-blue-500/30 space-y-3">
+                    <div class="text-[11px] font-bold uppercase tracking-widest text-blue-400">Free Browser Studio</div>
+                    <h3 class="text-lg font-bold text-white">Generate, Lint &amp; Token-Budget Your Own SKILL.md</h3>
+                    <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+                        Build compliant <code class="text-cyan-300">SKILL.md</code> playbooks and <code class="text-cyan-300">mcp.json</code> server configs with live frontmatter linting and token estimates in our 100% client-side <strong>SKILL.md &amp; MCP Config Studio</strong>.
+                    </p>
+                    <a href="https://tools.gulfaraz.me/tools/skill-mcp-studio.html" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors">
+                        Launch SKILL.md &amp; MCP Config Studio &rarr;
+                    </a>
+                </div>
+
+                <h2 class="text-2xl font-bold text-white pt-6">3. Writing Trigger Descriptions That Activate Reliably</h2>
+                <ul class="list-disc pl-6 space-y-2.5 text-slate-300">
+                    <li><strong class="text-white">Include explicit "Use when..." phrasing:</strong> State both what the skill does and the exact scenarios or file types that should trigger it.</li>
+                    <li><strong class="text-white">Keep instructions imperative and auditable:</strong> Numbered checklists produce far more consistent review output than vague paragraphs of advice.</li>
+                    <li><strong class="text-white">Separate heavy schemas into <code class="text-blue-400">references/</code>:</strong> Keep <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">SKILL.md</code> concise (&lt; 400 lines) and link to supplementary reference files only when deep domain tables are needed.</li>
+                </ul>
+            </div>
+
+            <div class="mt-14 p-6 rounded-3xl bg-slate-900/40 border border-slate-800 flex flex-col sm:flex-row items-center gap-6">
+                <img src="/gulfaraz.jpg" alt="Gulfaraz Arshad" class="w-16 h-16 rounded-full object-cover border-2 border-blue-500/40">
+                <div>
+                    <h3 class="text-base font-bold text-white mb-1">Written by Gulfaraz Arshad</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Software Developer at Cruise Brains specializing in Laravel, PHP 8.4, MySQL 8.4 performance optimization, and high-throughput API architectures. Explore free browser utilities at <a href="https://tools.gulfaraz.me/" class="text-blue-400 hover:underline">tools.gulfaraz.me</a>.
+                    </p>
+                </div>
+            </div>
+        </article>
+    </main>
+
+    <footer class="py-10 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-6 text-slate-500 text-xs">
+        <div class="flex flex-col gap-2">
+            <span>&copy; 2026 Gulfaraz Arshad &mdash; Multan, Pakistan</span>
+            <span class="flex items-center gap-2">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                B.B. Information Technology Student @ VU Pakistan
+            </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-5">
+            <a href="/blog/" class="hover:text-slate-300 transition-colors">Blog</a>
+            <a href="https://tools.gulfaraz.me/" target="_blank" rel="noopener" class="hover:text-slate-300 transition-colors">Dev Tools</a>
+            <a href="https://github.com/gulfaraz-arshad" target="_blank" rel="noopener" class="hover:text-slate-300 transition-colors">GitHub</a>
+            <a href="https://pk.linkedin.com/in/gulfaraz-arshad-082323282" target="_blank" rel="noopener" class="hover:text-slate-300 transition-colors">LinkedIn</a>
+            <a href="/privacy-policy.html" class="hover:text-slate-300 transition-colors">Privacy Policy</a>
+        </div>
+    </footer>
+
+</div>
+
+</body>
+</html>
