@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+          content="An engineering breakdown of Laravel Rust (Public Beta) vs. Laravel PHP: compile-time SQL verification, async worker throughput benchmarks, and when PHP 8.4 + MySQL 8.4 tuning still wins.">
+    <meta property="og:title" content="Laravel Rust Public Beta vs. Laravel PHP: What Backend Engineers Need to Know | Gulfaraz Arshad">
+    <meta property="og:description" content="Breaking down Taylor Otwell's Laravel Rust beta: compile-time schema checks, redacted password types, real RPS benchmarks, and migration trade-offs.">
+    <meta property="og:image" content="https://gulfaraz.me/gulfaraz.jpg">
+    <title>Laravel Rust Public Beta vs. Laravel PHP: What Backend Engineers Need to Know | Gulfaraz Arshad</title>
+    <link rel="canonical" href="https://gulfaraz.me/blog/laravel-rust-beta-vs-laravel-php.html">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='28' fill='%23ffffff'%3EGA%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WY7ETR9GRB"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-WY7ETR9GRB');
+    </script>
+
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9972929677112087"
+            crossorigin="anonymous"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        h1, h2, h3, .brand { font-family: 'Syne', sans-serif; }
+        .gradient-text {
+            background: linear-gradient(90deg, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bg-grid {
+            background-color: #09090b;
+            background-image: linear-gradient(rgba(59, 130, 246, 0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(59, 130, 246, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+        .glow-blob {
+            position: fixed;
+            top: -200px;
+            right: -200px;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp 0.7s ease both; }
+        .delay-1 { animation-delay: 0.1s; }
+        .skill-pill {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
+        }
+        .nav-link { color: #94a3b8; font-size: 13px; font-weight: 500; transition: color 0.2s; }
+        .nav-link:hover { color: #e2e8f0; }
+    </style>
+</head>
+<body class="bg-grid text-slate-200 antialiased selection:bg-blue-500/30 min-h-screen relative">
+
+<div class="glow-blob"></div>
+
+<div class="max-w-5xl mx-auto px-6 relative z-10">
+
+    <nav class="flex justify-between items-center py-10 fade-up">
+        <div class="brand text-lg font-bold tracking-tight text-white"><a href="/">gulfaraz.me</a></div>
+        <div class="flex items-center gap-6">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/blog/" class="nav-link text-blue-400">Blog</a>
+            <a href="https://tools.gulfaraz.me/" target="_blank" rel="noopener" class="nav-link">Dev Tools &nearr;</a>
+            <a href="/about.html" class="nav-link hidden sm:inline">About</a>
+            <a href="/#contact" class="nav-link">Contact</a>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto py-8 pb-20 fade-up delay-1">
+        <article>
+            <header class="mb-10 pb-8 border-b border-slate-800">
+                <a href="/blog/" class="inline-flex items-center gap-2 text-xs font-semibold text-blue-400 hover:text-blue-300 uppercase tracking-widest mb-6">
+                    &larr; Back to All Articles
+                </a>
+                <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-white leading-tight mb-5">
+                    Laravel Rust Public Beta vs. Laravel PHP: <span class="gradient-text">What Backend Engineers Need to Know</span>
+                </h1>
+                <div class="flex flex-wrap items-center gap-4 text-xs text-slate-400 mb-5">
+                    <span>By <strong class="text-white">Gulfaraz Arshad</strong></span>
+                    <span>&bull;</span>
+                    <span>Published December 12, 2026</span>
+                    <span>&bull;</span>
+                    <span>8 min read</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <span class="skill-pill">Laravel Rust</span>
+                    <span class="skill-pill">PHP 8.4</span>
+                    <span class="skill-pill">Architecture</span>
+                    <span class="skill-pill">Performance</span>
+                </div>
+            </header>
+
+            <div class="space-y-6 text-slate-300 leading-relaxed text-[15px]">
+                <h2 class="text-2xl font-bold text-white pt-4">Why Laravel Expanded Beyond PHP in December 2026</h2>
+                <p>
+                    The biggest story in backend web development this month is Taylor Otwell&rsquo;s public beta release of <strong class="text-white">Laravel Rust</strong> (alongside the announcement of <strong class="text-white">Laravel Go</strong>), bringing Laravel&rsquo;s routing, middleware, database models, queues, durable workflows, broadcasting, and Inertia integration directly into idiomatic, compiled Rust.
+                </p>
+                <p>
+                    For teams running high-throughput PHP and MySQL 8.4 workloads, the immediate question isn&rsquo;t whether Rust is fast—it&rsquo;s what architectural guarantees Laravel Rust unlocks, where database bottlenecks actually live, and when sticking with PHP 8.4 + Laravel remains the smarter engineering call.
+                </p>
+
+                <h2 class="text-2xl font-bold text-white pt-6">1. Compile-Time Safety: The Real Differentiator</h2>
+                <p>
+                    While raw HTTP throughput headlines grab attention, Laravel Rust&rsquo;s most practical advantage for production teams is moving entire classes of runtime bugs to compile time:
+                </p>
+                <ul class="list-disc pl-6 space-y-2.5 text-slate-300">
+                    <li><strong class="text-white">Schema-verified database columns &amp; parameterized macros:</strong> Column names, relationships, and query predicates are checked at compile time against your schema, and raw query macros expand captures into bound parameters automatically—eliminating SQL injection and typo-driven runtime exceptions.</li>
+                    <li><strong class="text-white">No silent N+1 lazy loading:</strong> Relationships are never silently lazy-loaded behind the scenes in hot loops, forcing explicit eager-loading boundaries by design.</li>
+                    <li><strong class="text-white">Typed secret redaction &amp; <code class="text-blue-400">Sometimes&lt;T&gt;</code> PATCH semantics:</strong> Built-in <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">Password</code> and <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">PasswordHash</code> types prevent credentials from leaking into logs or JSON responses, while <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">Sometimes&lt;T&gt;</code> distinguishes omitted PATCH fields from explicit <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">null</code> values.</li>
+                </ul>
+
+                <h2 class="text-2xl font-bold text-white pt-6">2. Throughput Benchmarks vs. Real Database Bottlenecks</h2>
+                <p>
+                    Independent December 2026 benchmarks comparing JSON/database endpoints under identical MySQL and k6 workloads show compiled Laravel Rust sustaining roughly <strong class="text-white">~1,990 requests/second</strong> compared to ~137 RPS for traditional request-per-process Laravel PHP without Octane.
+                </p>
+                <p>
+                    However, in real production systems handling tens of millions of rows, <strong class="text-white">your database—not your application runtime—is almost always the primary bottleneck</strong>. Rewriting a PHP service in Rust will not rescue an unindexed <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">OFFSET 500000</code> scan, an unbounded <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">whereIn()</code> array, or a table-copying <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">ALTER TABLE</code> lock in MySQL 8.4.
+                </p>
+
+                <!-- Comparison Table -->
+                <div class="overflow-x-auto my-6">
+                    <table class="w-full text-left border-collapse border border-slate-800 text-xs">
+                        <thead>
+                            <tr class="bg-slate-900/90 text-slate-200 border-b border-slate-800">
+                                <th class="p-3.5 font-semibold">Dimension</th>
+                                <th class="p-3.5 font-semibold">Laravel PHP (8.4 + Horizon)</th>
+                                <th class="p-3.5 font-semibold">Laravel Rust (Beta)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800 text-slate-300">
+                            <tr>
+                                <td class="p-3.5 font-semibold text-white">Runtime Model</td>
+                                <td class="p-3.5">PHP-FPM or long-lived Octane workers</td>
+                                <td class="p-3.5">Single compiled async binary</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3.5 font-semibold text-white">Schema &amp; Query Checks</td>
+                                <td class="p-3.5">Runtime + PHPStan / Larastan static analysis</td>
+                                <td class="p-3.5">Compile-time SQL &amp; column verification</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3.5 font-semibold text-white">Ecosystem Maturity</td>
+                                <td class="p-3.5">Mature (Horizon, Pulse, Cashier, thousands of packages)</td>
+                                <td class="p-3.5">Early Beta (core routing, models, queues, Reverb, Inertia)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3.5 font-semibold text-white">Best Fit Today</td>
+                                <td class="p-3.5">SaaS apps, CRUD platforms, complex package ecosystems</td>
+                                <td class="p-3.5">High-concurrency webhook gateways, edge workers, low-RAM microservices</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Inline Tool CTA -->
+                <div class="my-8 p-6 rounded-2xl bg-blue-950/30 border border-blue-500/30 space-y-3">
+                    <div class="text-[11px] font-bold uppercase tracking-widest text-blue-400">Fix the Real Bottleneck First</div>
+                    <h3 class="text-lg font-bold text-white">Audit Your SQL Queries &amp; MySQL 8.4 Indexes Before Switching Runtimes</h3>
+                    <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+                        Before rewriting a single line of PHP in Rust, check whether your queries suffer from <code class="text-cyan-300">OFFSET</code> scans, missing composite indexes, or blocking DDL locks using our client-side <strong>Eloquent Query Cost Estimator</strong>.
+                    </p>
+                    <a href="https://tools.gulfaraz.me/tools/eloquent-query-estimator.html" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors">
+                        Open Eloquent Query Cost Estimator &rarr;
+                    </a>
+                </div>
+
+                <h2 class="text-2xl font-bold text-white pt-6">Practical Takeaway for Engineering Teams</h2>
+                <p>
+                    Treat Laravel Rust as a surgical companion rather than an overnight replacement: keep your core SaaS domain and team velocity on <strong class="text-white">Laravel PHP 8.4</strong> (paired with PHP 8.2+ <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">readonly</code> DTOs and PHPStan), and evaluate Laravel Rust for isolated, CPU- or concurrency-bound ingress services like high-volume webhook ingestion gateways and real-time event routers.
+                </p>
+
+                <div class="pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs">
+                    <a href="/blog/why-offset-pagination-breaks-million-row-laravel-tables.html" class="text-blue-400 hover:underline">&larr; Why OFFSET Pagination Breaks on Million-Row Tables</a>
+                    <a href="/blog/php-82-readonly-dtos-in-laravel.html" class="text-blue-400 hover:underline">PHP 8.2+ Readonly DTOs in Laravel &rarr;</a>
+                </div>
+            </div>
+
+            <div class="mt-14 p-6 rounded-3xl bg-slate-900/40 border border-slate-800 flex flex-col sm:flex-row items-center gap-6">
+                <img src="/gulfaraz.jpg" alt="Gulfaraz Arshad" class="w-16 h-16 rounded-full object-cover border-2 border-blue-500/40">
+                <div>
+                    <h3 class="text-base font-bold text-white mb-1">Written by Gulfaraz Arshad</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Software Developer at Cruise Brains specializing in Laravel, PHP 8.4, MySQL 8.4 performance optimization, and high-throughput API architectures. Explore free browser utilities at <a href="https://tools.gulfaraz.me/" class="text-blue-400 hover:underline">tools.gulfaraz.me</a>.
+                    </p>
+                </div>
+            </div>
+        </article>
+    </main>
+
+    <footer class="py-10 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-6 text-slate-500 text-xs">
+        <div class="flex flex-col gap-2">
+            <span>&copy; 2026 Gulfaraz Arshad &mdash; Multan, Pakistan</span>
+            <span class="flex items-center gap-2">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                B.B. Information Technology Student @ VU Pakistan
+            </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-5">
+            <a href="/blog/" class="hover:text-slate-300 transition-colors">Blog</a>
+            <a href="https://tools.gulfaraz.me/" target="_blank" rel="noopener" class="hover:text-slate-300 transition-colors">Dev Tools</a>
+            <a href="/about.html" class="hover:text-slate-300 transition-colors">About</a>
+            <a href="/terms.html" class="hover:text-slate-300 transition-colors">Terms</a>
+            <a href="/privacy-policy.html" class="hover:text-slate-300 transition-colors">Privacy Policy</a>
+            <a href="https://github.com/gulfaraz-arshad" target="_blank" rel="noopener" class="hover:text-slate-300 transition-colors">GitHub</a>
+        </div>
+    </footer>
+
+</div>
+
+</body>
+</html>
