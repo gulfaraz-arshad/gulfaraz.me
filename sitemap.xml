@@ -26,47 +26,17 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://gulfaraz.me/blog/laravel-rust-beta-vs-laravel-php.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gulfaraz.me/blog/why-offset-pagination-breaks-million-row-laravel-tables.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://gulfaraz.me/blog/avoiding-wherein-on-80m-row-mysql-tables.html</loc>
-    <lastmod>2026-12-12</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://gulfaraz.me/blog/laravel-arr-extended.html</loc>
-    <lastmod>2026-12-12</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://gulfaraz.me/blog/laravel-chunk-vs-lazybyid.html</loc>
-    <lastmod>2026-12-12</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://gulfaraz.me/blog/laravel-eloquent-composite-indexes.html</loc>
-    <lastmod>2026-12-12</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://gulfaraz.me/blog/laravel-redis-high-throughput-queues.html</loc>
-    <lastmod>2026-12-12</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://gulfaraz.me/blog/laravel-streamed-csv-cloud-exports.html</loc>
-    <lastmod>2026-12-12</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://gulfaraz.me/blog/mysql-instant-schema-migrations.html</loc>
-    <lastmod>2026-12-12</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://gulfaraz.me/blog/php-82-readonly-dtos-in-laravel.html</loc>
-    <lastmod>2026-12-12</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://gulfaraz.me/blog/securing-laravel-rest-apis.html</loc>
     <lastmod>2026-12-12</lastmod>
     <priority>0.8</priority>
   </url>
@@ -76,7 +46,42 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://gulfaraz.me/blog/why-offset-pagination-breaks-million-row-laravel-tables.html</loc>
+    <loc>https://gulfaraz.me/blog/php-82-readonly-dtos-in-laravel.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gulfaraz.me/blog/laravel-chunk-vs-lazybyid.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gulfaraz.me/blog/mysql-instant-schema-migrations.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gulfaraz.me/blog/securing-laravel-rest-apis.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gulfaraz.me/blog/laravel-redis-high-throughput-queues.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gulfaraz.me/blog/laravel-eloquent-composite-indexes.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gulfaraz.me/blog/laravel-streamed-csv-cloud-exports.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gulfaraz.me/blog/laravel-arr-extended.html</loc>
     <lastmod>2026-12-12</lastmod>
     <priority>0.8</priority>
   </url>
