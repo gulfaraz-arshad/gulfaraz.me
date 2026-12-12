@@ -119,6 +119,7 @@
         <div class="flex items-center gap-6">
             <a href="/blog/" class="nav-link">Engineering Blog</a>
             <a href="https://tools.gulfaraz.me/" target="_blank" rel="noopener" class="nav-link">Dev Tools &nearr;</a>
+            <a href="/about.html" class="nav-link hidden sm:inline">About</a>
             <a href="#contact" class="nav-link">Contact</a>
             <a href="/privacy-policy.html" class="nav-link hidden sm:inline">Privacy</a>
             <a href="https://github.com/gulfaraz-arshad" target="_blank" rel="noopener" class="nav-link hidden md:flex items-center gap-1.5">
@@ -171,7 +172,7 @@
                 <p class="text-slate-400 text-sm">Production benchmarks, MySQL 8.4 DDL internals, and Laravel scaling patterns.</p>
             </div>
             <a href="/blog/" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-400 hover:text-blue-300 uppercase tracking-widest transition-colors">
-                Browse All Articles &rarr;
+                Browse All 11 Articles &rarr;
             </a>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -181,22 +182,22 @@
                 <p class="text-slate-400 text-xs leading-relaxed mb-4">How InnoDB executes LIMIT/OFFSET scans, why COUNT(*) stalls multi-tenant dashboards, and how to migrate cleanly to cursorPaginate().</p>
                 <span class="text-xs font-semibold text-blue-400">Read guide &rarr;</span>
             </a>
+            <a href="/blog/avoiding-wherein-on-80m-row-mysql-tables.html" class="article-card block p-7 rounded-3xl bg-slate-900/40 border border-slate-800">
+                <div class="text-[11px] text-blue-400 font-semibold uppercase tracking-wider mb-2">New &bull; Dec 10, 2026 &bull; 8 min read</div>
+                <h3 class="text-lg font-bold text-white mb-2.5 leading-snug">Avoiding Large whereIn() Queries on 80M-Row MySQL Tables</h3>
+                <p class="text-slate-400 text-xs leading-relaxed mb-4">Preventing range_optimizer_max_mem_size fallbacks with whereExists() semi-joins and chunked Laravel upserts.</p>
+                <span class="text-xs font-semibold text-blue-400">Read guide &rarr;</span>
+            </a>
             <a href="/blog/laravel-chunk-vs-lazybyid.html" class="article-card block p-7 rounded-3xl bg-slate-900/40 border border-slate-800">
                 <div class="text-[11px] text-slate-500 mb-2">Updated Dec 2026 &bull; 9 min read</div>
                 <h3 class="text-lg font-bold text-white mb-2.5 leading-snug">chunk() vs. lazyById() in Laravel: Processing Millions of Records Safely</h3>
                 <p class="text-slate-400 text-xs leading-relaxed mb-4">10M-row memory and SQL benchmarks comparing chunk(), chunkById(), lazyById(), and unbuffered PDO cursor() streams.</p>
                 <span class="text-xs font-semibold text-blue-400">Read guide &rarr;</span>
             </a>
-            <a href="/blog/mysql-instant-schema-migrations.html" class="article-card block p-7 rounded-3xl bg-slate-900/40 border border-slate-800">
-                <div class="text-[11px] text-slate-500 mb-2">Nov 17, 2026 &bull; 6 min read</div>
-                <h3 class="text-lg font-bold text-white mb-2.5 leading-snug">Zero-Downtime MySQL 8.4 Migrations on Multi-Million Row Tables</h3>
-                <p class="text-slate-400 text-xs leading-relaxed mb-4">Using ALGORITHM=INSTANT, row-version limits, and metadata lock checks to alter massive production tables without blocking writes.</p>
-                <span class="text-xs font-semibold text-blue-400">Read guide &rarr;</span>
-            </a>
-            <a href="/blog/laravel-eloquent-composite-indexes.html" class="article-card block p-7 rounded-3xl bg-slate-900/40 border border-slate-800">
-                <div class="text-[11px] text-slate-500 mb-2">Nov 2026 &bull; 7 min read</div>
-                <h3 class="text-lg font-bold text-white mb-2.5 leading-snug">Designing Composite B-Tree Indexes for Laravel Eloquent Queries</h3>
-                <p class="text-slate-400 text-xs leading-relaxed mb-4">Applying the Equality &rarr; Sort &rarr; Range column ordering rule to eliminate Using filesort and full index scans in MySQL 8.4.</p>
+            <a href="/blog/standardizing-laravel-pr-reviews-with-skill-md.html" class="article-card block p-7 rounded-3xl bg-slate-900/40 border border-slate-800">
+                <div class="text-[11px] text-slate-500 mb-2">Dec 8, 2026 &bull; 7 min read</div>
+                <h3 class="text-lg font-bold text-white mb-2.5 leading-snug">Standardizing Laravel PR Reviews &amp; MySQL Checks with SKILL.md</h3>
+                <p class="text-slate-400 text-xs leading-relaxed mb-4">Encoding N+1 detection, ALGORITHM=INSTANT rules, and queue idempotency checks into version-controlled Agent Skills.</p>
                 <span class="text-xs font-semibold text-blue-400">Read guide &rarr;</span>
             </a>
         </div>
@@ -210,24 +211,29 @@
                 <p class="text-slate-400 text-sm">Zero-server-logging utilities hosted at <a href="https://tools.gulfaraz.me/" class="text-blue-400 hover:underline">tools.gulfaraz.me</a>.</p>
             </div>
             <a href="https://tools.gulfaraz.me/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-400 hover:text-blue-300 uppercase tracking-widest transition-colors">
-                Launch All 7 Tools &nearr;
+                Launch All 8 Tools &nearr;
             </a>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             <a href="https://tools.gulfaraz.me/tools/eloquent-query-estimator.html" target="_blank" rel="noopener" class="project-card block p-6 rounded-3xl bg-slate-900/40 border border-slate-800">
                 <div class="text-[10px] font-bold uppercase tracking-widest text-blue-400 mb-2">Laravel &amp; MySQL</div>
                 <h3 class="text-base font-bold text-white mb-2">Eloquent Query Cost Estimator</h3>
-                <p class="text-slate-400 text-xs leading-relaxed">Detect full table scans, filesorts, and OFFSET bottlenecks on large tables and generate index migrations locally.</p>
+                <p class="text-slate-400 text-xs leading-relaxed">Detect full table scans, filesorts, and OFFSET bottlenecks on large tables locally.</p>
             </a>
             <a href="https://tools.gulfaraz.me/tools/mysql-instant-checker.html" target="_blank" rel="noopener" class="project-card block p-6 rounded-3xl bg-slate-900/40 border border-slate-800">
                 <div class="text-[10px] font-bold uppercase tracking-widest text-cyan-400 mb-2">MySQL 8.4 DDL</div>
                 <h3 class="text-base font-bold text-white mb-2">ALGORITHM=INSTANT Checker</h3>
-                <p class="text-slate-400 text-xs leading-relaxed">Validate ALTER TABLE statements before deployment to avoid table-copy locks on multi-million row tables.</p>
+                <p class="text-slate-400 text-xs leading-relaxed">Validate ALTER TABLE statements before deployment to avoid table-copy locks.</p>
+            </a>
+            <a href="https://tools.gulfaraz.me/tools/jwt-decoder.html" target="_blank" rel="noopener" class="project-card block p-6 rounded-3xl bg-slate-900/40 border border-slate-800">
+                <div class="text-[10px] font-bold uppercase tracking-widest text-purple-400 mb-2">API &amp; Security</div>
+                <h3 class="text-base font-bold text-white mb-2">JWT Decoder &amp; Claims Inspector</h3>
+                <p class="text-slate-400 text-xs leading-relaxed">Decode Base64URL JWT headers, payload claims, and live exp timestamps offline.</p>
             </a>
             <a href="https://tools.gulfaraz.me/tools/skill-mcp-studio.html" target="_blank" rel="noopener" class="project-card block p-6 rounded-3xl bg-slate-900/40 border border-slate-800">
                 <div class="text-[10px] font-bold uppercase tracking-widest text-emerald-400 mb-2">AI &amp; Agents</div>
                 <h3 class="text-base font-bold text-white mb-2">SKILL.md &amp; MCP Config Studio</h3>
-                <p class="text-slate-400 text-xs leading-relaxed">Generate, lint, and token-budget SKILL.md playbooks and mcp.json server configs for Claude Code and Cursor.</p>
+                <p class="text-slate-400 text-xs leading-relaxed">Generate, lint, and token-budget SKILL.md playbooks and mcp.json server configs.</p>
             </a>
         </div>
     </section>
@@ -307,9 +313,10 @@
         <div class="flex flex-wrap items-center gap-5">
             <a href="/blog/" class="hover:text-slate-300 transition-colors">Blog</a>
             <a href="https://tools.gulfaraz.me/" target="_blank" rel="noopener" class="hover:text-slate-300 transition-colors">Dev Tools</a>
-            <a href="https://github.com/gulfaraz-arshad" target="_blank" rel="noopener" class="hover:text-slate-300 transition-colors">GitHub</a>
-            <a href="https://pk.linkedin.com/in/gulfaraz-arshad-082323282" target="_blank" rel="noopener" class="hover:text-slate-300 transition-colors">LinkedIn</a>
+            <a href="/about.html" class="hover:text-slate-300 transition-colors">About</a>
+            <a href="/terms.html" class="hover:text-slate-300 transition-colors">Terms</a>
             <a href="/privacy-policy.html" class="hover:text-slate-300 transition-colors">Privacy Policy</a>
+            <a href="https://github.com/gulfaraz-arshad" target="_blank" rel="noopener" class="hover:text-slate-300 transition-colors">GitHub</a>
         </div>
     </footer>
 
