@@ -99,7 +99,7 @@
         <div class="flex items-center gap-6">
             <a href="/" class="nav-link">Home</a>
             <a href="/blog/" class="nav-link text-blue-400">Engineering Blog</a>
-            <a href="https://tools.gulfaraz.me/" target="_blank" rel="noopener" class="nav-link">Dev Tools</a>
+            <a href="https://tools.gulfaraz.me/" target="_blank" rel="noopener" class="nav-link">Dev Tools &nearr;</a>
             <a href="/about.html" class="nav-link">About</a>
             <a href="/#contact" class="nav-link">Contact</a>
         </div>
@@ -123,6 +123,25 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
             <!-- Post 1 (Latest) -->
+            <a href="/blog/laravel-rust-beta-vs-laravel-php.html" class="project-card block p-8 rounded-3xl bg-slate-900/40 border border-slate-800 group">
+                <div class="flex items-center justify-between text-xs text-blue-400 font-semibold mb-4">
+                    <span>December 12, 2026</span>
+                    <span>8 min read</span>
+                </div>
+                <h2 class="text-xl font-bold text-white mb-3 group-hover:text-blue-400 transition-colors">
+                    Laravel Rust Public Beta vs. Laravel PHP: What Backend Engineers Need to Know
+                </h2>
+                <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                    Breaking down compile-time SQL verification, async worker throughput benchmarks, and when PHP 8.4 + MySQL 8.4 tuning still wins.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="skill-pill">Laravel Rust</span>
+                    <span class="skill-pill">PHP 8.4</span>
+                    <span class="skill-pill">Architecture</span>
+                </div>
+            </a>
+
+            <!-- Post 2 -->
             <a href="/blog/why-offset-pagination-breaks-million-row-laravel-tables.html" class="project-card block p-8 rounded-3xl bg-slate-900/40 border border-slate-800 group">
                 <div class="flex items-center justify-between text-xs text-blue-400 font-semibold mb-4">
                     <span>December 11, 2026</span>
@@ -141,7 +160,7 @@
                 </div>
             </a>
 
-            <!-- Post 2 -->
+            <!-- Post 3 -->
             <a href="/blog/avoiding-wherein-on-80m-row-mysql-tables.html" class="project-card block p-8 rounded-3xl bg-slate-900/40 border border-slate-800 group">
                 <div class="flex items-center justify-between text-xs text-blue-400 font-semibold mb-4">
                     <span>December 10, 2026</span>
@@ -151,7 +170,7 @@
                     Avoiding Large whereIn() Queries on 80M-Row MySQL Tables
                 </h2>
                 <p class="text-slate-400 text-sm leading-relaxed mb-6">
-                    How oversized whereIn() queries affect MySQL at scale, and safer Laravel query patterns for large datasets.
+                    How oversized <code class="text-blue-300">whereIn()</code> queries affect MySQL at scale, and safer Laravel query patterns for large datasets.
                 </p>
                 <div class="flex flex-wrap gap-2">
                     <span class="skill-pill">MySQL 8.4</span>
@@ -160,7 +179,7 @@
                 </div>
             </a>
 
-            <!-- Post 3 -->
+            <!-- Post 4 -->
             <a href="/blog/standardizing-laravel-pr-reviews-with-skill-md.html" class="project-card block p-8 rounded-3xl bg-slate-900/40 border border-slate-800 group">
                 <div class="flex items-center justify-between text-xs text-blue-400 font-semibold mb-4">
                     <span>December 8, 2026</span>
@@ -170,7 +189,7 @@
                     Standardizing Laravel PR Reviews &amp; MySQL Checks with SKILL.md
                 </h2>
                 <p class="text-slate-400 text-sm leading-relaxed mb-6">
-                    Capture repeatable Laravel code-review and MySQL migration checks in a reusable SKILL.md workflow.
+                    Capture repeatable Laravel code-review and MySQL migration checks in a reusable <code class="text-blue-300">SKILL.md</code> workflow.
                 </p>
                 <div class="flex flex-wrap gap-2">
                     <span class="skill-pill">Agent Skills</span>
@@ -179,7 +198,7 @@
                 </div>
             </a>
 
-            <!-- Post 4 -->
+            <!-- Post 5 -->
             <a href="/blog/php-82-readonly-dtos-in-laravel.html" class="project-card block p-8 rounded-3xl bg-slate-900/40 border border-slate-800 group">
                 <div class="flex items-center justify-between text-xs text-blue-400 font-semibold mb-4">
                     <span>December 5, 2026</span>
@@ -198,7 +217,7 @@
                 </div>
             </a>
 
-            <!-- Post 2 -->
+            <!-- Post 6 -->
             <a href="/blog/laravel-chunk-vs-lazybyid.html" class="project-card block p-8 rounded-3xl bg-slate-900/40 border border-slate-800 group">
                 <div class="flex items-center justify-between text-xs text-slate-500 mb-4">
                     <span>Updated December 2026</span>
@@ -217,7 +236,7 @@
                 </div>
             </a>
 
-            <!-- Post 3 -->
+            <!-- Post 7 -->
             <a href="/blog/mysql-instant-schema-migrations.html" class="project-card block p-8 rounded-3xl bg-slate-900/40 border border-slate-800 group">
                 <div class="flex items-center justify-between text-xs text-slate-500 mb-4">
                     <span>November 17, 2026</span>
@@ -236,7 +255,7 @@
                 </div>
             </a>
 
-            <!-- Post 4 -->
+            <!-- Post 8 -->
             <a href="/blog/securing-laravel-rest-apis.html" class="project-card block p-8 rounded-3xl bg-slate-900/40 border border-slate-800 group">
                 <div class="flex items-center justify-between text-xs text-slate-500 mb-4">
                     <span>November 17, 2026</span>
@@ -255,7 +274,7 @@
                 </div>
             </a>
 
-            <!-- Post 5 -->
+            <!-- Post 9 -->
             <a href="/blog/laravel-redis-high-throughput-queues.html" class="project-card block p-8 rounded-3xl bg-slate-900/40 border border-slate-800 group">
                 <div class="flex items-center justify-between text-xs text-slate-500 mb-4">
                     <span>November 17, 2026</span>
@@ -274,7 +293,7 @@
                 </div>
             </a>
 
-            <!-- Post 6 -->
+            <!-- Post 10 -->
             <a href="/blog/laravel-eloquent-composite-indexes.html" class="project-card block p-8 rounded-3xl bg-slate-900/40 border border-slate-800 group">
                 <div class="flex items-center justify-between text-xs text-slate-500 mb-4">
                     <span>November 17, 2026</span>
@@ -293,7 +312,7 @@
                 </div>
             </a>
 
-            <!-- Post 7 -->
+            <!-- Post 11 -->
             <a href="/blog/laravel-streamed-csv-cloud-exports.html" class="project-card block p-8 rounded-3xl bg-slate-900/40 border border-slate-800 group">
                 <div class="flex items-center justify-between text-xs text-slate-500 mb-4">
                     <span>November 17, 2026</span>
@@ -312,7 +331,7 @@
                 </div>
             </a>
 
-            <!-- Post 8 -->
+            <!-- Post 12 -->
             <a href="/blog/laravel-arr-extended.html" class="project-card block p-8 rounded-3xl bg-slate-900/40 border border-slate-800 group">
                 <div class="flex items-center justify-between text-xs text-slate-500 mb-4">
                     <span>November 17, 2026</span>
