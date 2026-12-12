@@ -17,8 +17,22 @@
         }
     </style>
 </head>
-<body class="bg-grid text-slate-200 min-h-screen flex items-center justify-center px-6">
+<body class="bg-grid text-slate-200 min-h-screen flex flex-col px-6">
 
+<div class="max-w-5xl mx-auto w-full">
+    <nav class="flex justify-between items-center py-10">
+        <div class="brand text-lg font-bold tracking-tight text-white"><a href="/">gulfaraz.me</a></div>
+        <div class="flex items-center gap-6">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/blog/" class="nav-link">Engineering Blog</a>
+            <a href="https://tools.gulfaraz.me/" target="_blank" rel="noopener" class="nav-link">Dev Tools</a>
+            <a href="/about.html" class="nav-link">About</a>
+            <a href="/#contact" class="nav-link">Contact</a>
+        </div>
+    </nav>
+</div>
+
+<main class="flex flex-1 items-center justify-center">
 <div class="max-w-md w-full text-center space-y-8 p-10 rounded-3xl bg-slate-900/40 border border-slate-800 backdrop-blur-sm">
     <div class="flex justify-center">
         <div class="w-20 h-20 bg-blue-500/10 border border-blue-500/20 rounded-full flex items-center justify-center text-blue-400">
@@ -44,6 +58,16 @@
         </a>
     </div>
 </div>
+</main>
+
+<footer class="max-w-5xl mx-auto w-full py-10 border-t border-slate-800 flex flex-wrap items-center justify-center gap-5 text-slate-500 text-xs">
+    <a href="/blog/" class="hover:text-slate-300 transition-colors">Blog</a>
+    <a href="https://tools.gulfaraz.me/" target="_blank" rel="noopener" class="hover:text-slate-300 transition-colors">Dev Tools</a>
+    <a href="/about.html" class="hover:text-slate-300 transition-colors">About</a>
+    <a href="/terms.html" class="hover:text-slate-300 transition-colors">Terms</a>
+    <a href="/privacy-policy.html" class="hover:text-slate-300 transition-colors">Privacy Policy</a>
+    <a href="https://github.com/gulfaraz-arshad" target="_blank" rel="noopener" class="hover:text-slate-300 transition-colors">GitHub</a>
+</footer>
 
 </body>
 </html>
