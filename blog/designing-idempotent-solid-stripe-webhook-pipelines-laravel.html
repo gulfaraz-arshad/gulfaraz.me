@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+          content="Refactor monolithic Stripe webhook listeners in Laravel into an idempotent, SOLID pipeline using the Strategy Pattern, PHP 8.4 readonly DTOs, repository interfaces, and atomic SQL increments.">
+    <meta property="og:title" content="Designing Idempotent, SOLID Stripe Webhook Pipelines in Laravel | Gulfaraz Arshad">
+    <meta property="og:description" content="Eliminate 600-line webhook switch statements, race conditions, and duplicate credits using Strategy dispatchers, readonly DTOs, and atomic database updates.">
+    <meta property="og:image" content="https://gulfaraz.me/gulfaraz.jpg">
+    <title>Designing Idempotent, SOLID Stripe Webhook Pipelines in Laravel | Gulfaraz Arshad</title>
+    <link rel="canonical" href="https://gulfaraz.me/blog/designing-idempotent-solid-stripe-webhook-pipelines-laravel.html">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='28' fill='%23ffffff'%3EGA%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WY7ETR9GRB"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-WY7ETR9GRB');
+    </script>
+
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9972929677112087"
+            crossorigin="anonymous"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        h1, h2, h3, .brand { font-family: 'Syne', sans-serif; }
+        .gradient-text {
+            background: linear-gradient(90deg, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bg-grid {
+            background-color: #09090b;
+            background-image: linear-gradient(rgba(59, 130, 246, 0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(59, 130, 246, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+        .glow-blob {
+            position: fixed;
+            top: -200px;
+            right: -200px;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp 0.7s ease both; }
+        .delay-1 { animation-delay: 0.1s; }
+        .skill-pill {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
+        }
+        .nav-link { color: #94a3b8; font-size: 13px; font-weight: 500; transition: color 0.2s; }
+        .nav-link:hover { color: #e2e8f0; }
+    </style>
+</head>
+<body class="bg-grid text-slate-200 antialiased selection:bg-blue-500/30 min-h-screen relative">
+
+<div class="glow-blob"></div>
+
+<div class="max-w-5xl mx-auto px-6 relative z-10">
+
+    <nav class="flex justify-between items-center py-10 fade-up">
+        <div class="brand text-lg font-bold tracking-tight text-white"><a href="/">gulfaraz.me</a></div>
+        <div class="flex items-center gap-6">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/blog/" class="nav-link text-blue-400">Blog</a>
+            <a href="https://tools.gulfaraz.me/" target="_blank" rel="noopener" class="nav-link">Dev Tools &nearr;</a>
+            <a href="/about.html" class="nav-link hidden sm:inline">About</a>
+            <a href="/#contact" class="nav-link">Contact</a>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto py-8 pb-20 fade-up delay-1">
+        <article>
+            <header class="mb-10 pb-8 border-b border-slate-800">
+                <a href="/blog/" class="inline-flex items-center gap-2 text-xs font-semibold text-blue-400 hover:text-blue-300 uppercase tracking-widest mb-6">
+                    &larr; Back to All Articles
+                </a>
+                <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-white leading-tight mb-5">
+                    Designing Idempotent, <span class="gradient-text">SOLID Stripe Webhook Pipelines</span> in Laravel
+                </h1>
+                <div class="flex flex-wrap items-center gap-4 text-xs text-slate-400 mb-5">
+                    <span>By <strong class="text-white">Gulfaraz Arshad</strong></span>
+                    <span>&bull;</span>
+                    <span>Published December 15, 2026</span>
+                    <span>&bull;</span>
+                    <span>7 min read</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <span class="skill-pill">Laravel</span>
+                    <span class="skill-pill">PHP 8.4</span>
+                    <span class="skill-pill">SOLID Architecture</span>
+                    <span class="skill-pill">Stripe Webhooks</span>
+                </div>
+            </header>
+
+            <div class="space-y-6 text-slate-300 leading-relaxed text-[15px]">
+                <p>
+                    Handling Stripe webhooks in a growing Laravel application usually starts innocently enough: a single controller or event listener with a <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">switch</code> statement handling <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">invoice.paid</code> and <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">customer.subscription.deleted</code>.
+                </p>
+                <p>
+                    Six months later, you are supporting 15+ event types. That single listener has ballooned into a 600-line file packed with nested conditionals, raw <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">$payload['data']['object']</code> array lookups, and subtle race conditions when Stripe delivers duplicate or out-of-order events.
+                </p>
+                <p>
+                    In this guide, we will refactor that bottleneck into a clean, SOLID, and idempotent webhook pipeline using the Strategy Pattern, Laravel&rsquo;s IoC Container, <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">readonly</code> DTOs, and atomic database updates.
+                </p>
+
+                <h2 class="text-2xl font-bold text-white pt-6">The Architecture at a Glance</h2>
+                <p>
+                    Instead of letting one class parse payloads, query users, and mutate balances, we split responsibilities across four distinct layers:
+                </p>
+
+                <!-- Inline Architecture Flow Diagram -->
+                <div class="my-6 p-5 rounded-2xl bg-slate-900/70 border border-slate-800 overflow-x-auto">
+                    <svg viewBox="0 0 760 110" class="w-full min-w-[600px] h-auto" role="img" aria-label="Four-layer SOLID Stripe webhook pipeline flow">
+                        <defs>
+                            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+                            </marker>
+                        </defs>
+                        <!-- Box 1 -->
+                        <rect x="6" y="18" width="165" height="72" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+                        <text x="88" y="47" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">1. WebhookReceived</text>
+                        <text x="88" y="67" fill="#94a3b8" font-family="sans-serif" font-size="10" text-anchor="middle">Signature Verified + Queued</text>
+
+                        <line x1="173" y1="54" x2="198" y2="54" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+                        <!-- Box 2 -->
+                        <rect x="202" y="18" width="165" height="72" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+                        <text x="284" y="47" fill="#60a5fa" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">2. WebhookDispatcher</text>
+                        <text x="284" y="67" fill="#94a3b8" font-family="sans-serif" font-size="10" text-anchor="middle">Strategy Map &amp; IoC Make</text>
+
+                        <line x1="369" y1="54" x2="394" y2="54" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+                        <!-- Box 3 -->
+                        <rect x="398" y="18" width="165" height="72" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+                        <text x="480" y="47" fill="#c084fc" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">3. InvoicePaidDTO</text>
+                        <text x="480" y="67" fill="#94a3b8" font-family="sans-serif" font-size="10" text-anchor="middle">Typed Boundary &amp; Guard</text>
+
+                        <line x1="565" y1="54" x2="590" y2="54" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+                        <!-- Box 4 -->
+                        <rect x="594" y="18" width="160" height="72" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+                        <text x="674" y="47" fill="#34d399" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">4. WalletService</text>
+                        <text x="674" y="67" fill="#94a3b8" font-family="sans-serif" font-size="10" text-anchor="middle">Unique Key + Atomic SQL</text>
+                    </svg>
+                </div>
+
+                <h2 class="text-2xl font-bold text-white pt-6">1. Defining the Handler Contract (Interface Segregation)</h2>
+                <p>
+                    First, we define a single-purpose contract that every webhook handler must implement. Keeping this interface focused on a single method follows the <strong class="text-white">Interface Segregation Principle (ISP)</strong>—handlers aren&rsquo;t forced to implement methods they don&rsquo;t need.
+                </p>
+                <pre class="bg-slate-950 border border-slate-800 rounded-2xl p-5 font-mono text-xs text-cyan-300 overflow-x-auto leading-relaxed"><code>&lt;?php
+
+namespace App\Services\Stripe\Contracts;
+
+use Laravel\Cashier\Events\WebhookReceived;
+
+interface WebhookHandlerInterface
+{
+    public function handle(WebhookReceived $event): void;
+}</code></pre>
+
+                <h2 class="text-2xl font-bold text-white pt-6">2. The Strategy Dispatcher (Open/Closed Principle)</h2>
+                <p>
+                    Rather than maintaining a massive <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">switch</code> block, we map Stripe event strings to dedicated handler classes inside a <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">WebhookDispatcher</code>.
+                </p>
+                <p>
+                    By injecting Laravel&rsquo;s Container contract (<code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">Illuminate\Contracts\Container\Container</code>), the dispatcher dynamically resolves each handler at runtime. This allows every individual handler to declare its own constructor dependencies without the dispatcher needing to know how to build them.
+                </p>
+                <pre class="bg-slate-950 border border-slate-800 rounded-2xl p-5 font-mono text-xs text-cyan-300 overflow-x-auto leading-relaxed"><code>&lt;?php
+
+namespace App\Services\Stripe\Webhooks;
+
+use App\Services\Stripe\Contracts\WebhookHandlerInterface;
+use Illuminate\Contracts\Container\Container;
+use Illuminate\Support\Facades\Log;
+use Laravel\Cashier\Events\WebhookReceived;
+use RuntimeException;
+
+final readonly class WebhookDispatcher
+{
+    /**
+     * @var array&lt;string, class-string&lt;WebhookHandlerInterface&gt;&gt;
+     */
+    private array $handlers = [
+        'invoice.paid' =&gt; Handlers\InvoicePaidHandler::class,
+        'invoice_payment.paid' =&gt; Handlers\InvoicePaymentPaidHandler::class,
+        'invoice.payment_failed' =&gt; Handlers\InvoicePaymentFailedHandler::class,
+        'customer.subscription.updated' =&gt; Handlers\SubscriptionUpdatedHandler::class,
+        'customer.subscription.deleted' =&gt; Handlers\SubscriptionDeletedHandler::class,
+    ];
+
+    public function __construct(
+        private Container $container,
+    ) {}
+
+    public function dispatch(WebhookReceived $event): void
+    {
+        $type = $event-&gt;payload['type'] ?? '';
+        $handlerClass = $this-&gt;handlers[$type] ?? null;
+
+        if (! $handlerClass) {
+            Log::info("Unhandled Stripe webhook event received: {$type}");
+
+            return;
+        }
+
+        $handler = $this-&gt;container-&gt;make($handlerClass);
+
+        if (! $handler instanceof WebhookHandlerInterface) {
+            throw new RuntimeException("Handler [{$handlerClass}] must implement WebhookHandlerInterface.");
+        }
+
+        $handler-&gt;handle($event);
+    }
+}</code></pre>
+                <p>
+                    <strong class="text-white">Why this satisfies Open/Closed (OCP):</strong> When you need to support a new Stripe event—such as <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">payment_method.detached</code>—you create a new handler class and register one line in <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">$handlers</code>. The core dispatch execution never changes.
+                </p>
+
+                <h2 class="text-2xl font-bold text-white pt-6">3. Enforcing Boundary Safety with <code class="text-blue-400">readonly</code> DTOs</h2>
+                <p>
+                    Passing untyped associative arrays (<code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">$event-&gt;payload['data']['object']</code>) deep into your business logic leads to fragile code and silent null bugs when Stripe changes nested structures.
+                </p>
+                <p>
+                    Instead, convert the raw webhook payload into a PHP 8.4 <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">readonly</code> Data Transfer Object (DTO) right at the handler boundary. Better yet, encapsulate domain questions—like whether an invoice represents a wallet top-up—directly on the DTO (&ldquo;Tell, Don&rsquo;t Ask&rdquo;).
+                </p>
+                <pre class="bg-slate-950 border border-slate-800 rounded-2xl p-5 font-mono text-xs text-cyan-300 overflow-x-auto leading-relaxed"><code>&lt;?php
+
+namespace App\Services\Stripe\DTOs;
+
+final readonly class InvoicePaidDTO
+{
+    public function __construct(
+        public string $invoiceId,
+        public ?string $customerId,
+        public ?string $paymentIntentId,
+        public int $amountPaidCents,
+        public ?string $invoiceUrl,
+        public ?string $billingReason,
+        public array $metadata = [],
+    ) {}
+
+    public static function fromPayload(array $data): self
+    {
+        return new self(
+            invoiceId: $data['id'],
+            customerId: $data['customer'] ?? null,
+            paymentIntentId: $data['payment_intent'] ?? null,
+            amountPaidCents: (int) ($data['amount_paid'] ?? 0),
+            invoiceUrl: $data['hosted_invoice_url'] ?? ($data['invoice_pdf'] ?? null),
+            billingReason: $data['billing_reason'] ?? null,
+            metadata: $data['metadata'] ?? [],
+        );
+    }
+
+    public function isWalletTopUp(): bool
+    {
+        return ($this-&gt;metadata['purpose'] ?? null) === 'wallet_top_up';
+    }
+}</code></pre>
+                <p class="text-sm text-slate-400 italic">
+                    Tip: Always prefer explicit Stripe <code class="text-blue-300 not-italic">metadata</code> keys over matching human-readable invoice descriptions, which can break if product copy changes in the Stripe dashboard.
+                </p>
+
+                <h2 class="text-2xl font-bold text-white pt-6">4. Isolating Persistence with Dependency Inversion</h2>
+                <p>
+                    High-level webhook handlers shouldn&rsquo;t be tightly coupled to Eloquent queries. By defining a <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">BillingCustomerRepositoryInterface</code> and binding it in <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">AppServiceProvider</code>, our handlers depend strictly on abstractions (<strong class="text-white">Dependency Inversion Principle</strong>):
+                </p>
+                <pre class="bg-slate-950 border border-slate-800 rounded-2xl p-5 font-mono text-xs text-cyan-300 overflow-x-auto leading-relaxed"><code>&lt;?php
+
+namespace App\Services\Stripe\Contracts;
+
+use App\Models\User;
+
+interface BillingCustomerRepositoryInterface
+{
+    public function findByProviderId(?string $customerId): ?User;
+
+    public function transactionExists(string $externalReferenceId): bool;
+
+    public function adjustBalanceCents(User $user, int $amountCents): int;
+}</code></pre>
+
+                <h3 class="text-xl font-bold text-white pt-4">Handling Concurrency &amp; Money Precision</h3>
+                <p>
+                    In the concrete repository implementation, avoid read-modify-write patterns (<code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">$user-&gt;balance += $amount; $user-&gt;save();</code>). If two webhooks arrive within milliseconds of each other, a read-modify-write will overwrite one of the credits.
+                </p>
+                <p>
+                    Instead, store balances as integer cents to eliminate floating-point rounding drift and execute an atomic SQL increment:
+                </p>
+                <pre class="bg-slate-950 border border-slate-800 rounded-2xl p-5 font-mono text-xs text-cyan-300 overflow-x-auto leading-relaxed"><code>public function adjustBalanceCents(User $user, int $amountCents): int
+{
+    $wallet = Wallet::firstOrCreate(['user_id' =&gt; $user-&gt;id]);
+
+    $wallet-&gt;increment('balance_cents', $amountCents, [
+        'last_credited_at' =&gt; now(),
+    ]);
+
+    return (int) $wallet-&gt;fresh()-&gt;balance_cents;
+}</code></pre>
+
+                <h2 class="text-2xl font-bold text-white pt-6">5. Putting It Together in a Concrete Handler</h2>
+                <p>
+                    With the DTO, repository contract, and domain <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">WalletService</code> in place, our <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">InvoicePaidHandler</code> becomes a thin, readable coordinator with zero raw array access or SQL queries:
+                </p>
+                <pre class="bg-slate-950 border border-slate-800 rounded-2xl p-5 font-mono text-xs text-cyan-300 overflow-x-auto leading-relaxed"><code>&lt;?php
+
+namespace App\Services\Stripe\Webhooks\Handlers;
+
+use App\Services\Billing\DTOs\WalletCreditDTO;
+use App\Services\Billing\WalletService;
+use App\Services\Stripe\Contracts\BillingCustomerRepositoryInterface;
+use App\Services\Stripe\Contracts\WebhookHandlerInterface;
+use App\Services\Stripe\DTOs\InvoicePaidDTO;
+use Illuminate\Support\Facades\Log;
+use Laravel\Cashier\Events\WebhookReceived;
+
+final readonly class InvoicePaidHandler implements WebhookHandlerInterface
+{
+    public function __construct(
+        private BillingCustomerRepositoryInterface $customers,
+        private WalletService $walletService,
+    ) {}
+
+    public function handle(WebhookReceived $event): void
+    {
+        $dto = InvoicePaidDTO::fromPayload($event-&gt;payload['data']['object']);
+        $user = $this-&gt;customers-&gt;findByProviderId($dto-&gt;customerId);
+
+        if (! $user) {
+            Log::warning("Stripe customer [{$dto-&gt;customerId}] not found for invoice [{$dto-&gt;invoiceId}].");
+
+            return;
+        }
+
+        // Guard against crediting unrelated subscription or manual invoices
+        if (! $dto-&gt;isWalletTopUp()) {
+            return;
+        }
+
+        // Delegate idempotent crediting &amp; ledger creation to the Billing domain
+        $this-&gt;walletService-&gt;credit(
+            user: $user,
+            credit: new WalletCreditDTO(
+                externalReferenceId: $dto-&gt;invoiceId,
+                paymentIntentId: $dto-&gt;paymentIntentId,
+                amountCents: $dto-&gt;amountPaidCents,
+                invoiceUrl: $dto-&gt;invoiceUrl,
+                source: 'stripe_top_up',
+            ),
+        );
+    }
+}</code></pre>
+
+                <h2 class="text-2xl font-bold text-white pt-6">6. Three Production Guardrails You Shouldn&rsquo;t Skip</h2>
+                <p>
+                    Even the cleanest SOLID architecture needs defensive database guards when dealing with distributed webhooks:
+                </p>
+                <ol class="list-decimal pl-6 space-y-3 text-slate-300">
+                    <li>
+                        <strong class="text-white">Enforce Idempotency at the Database Level:</strong> Stripe explicitly states that webhooks can be delivered more than once. Before crediting a wallet inside <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">WalletService::credit()</code>, wrap the operation in <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">DB::transaction()</code>, check <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">transactionExists($dto-&gt;invoiceId)</code>, and place a <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">UNIQUE</code> index on your <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">transactions.external_reference_id</code> column as a final backstop.
+                    </li>
+                    <li>
+                        <strong class="text-white">Account for Out-of-Order Events:</strong> Stripe does not guarantee event ordering—<code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">invoice_payment.paid</code> can arrive before <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">invoice.paid</code> finishes inserting a transaction row. When running conditional updates (like <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">-&gt;whereNull('payment_intent_id')-&gt;update(...)</code>), check the affected row count (<code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">$updated === 0</code>) and release the queued job back with a short backoff if the parent record hasn&rsquo;t landed yet.
+                    </li>
+                    <li>
+                        <strong class="text-white">Queue Your Webhook Processing:</strong> Keep your HTTP webhook endpoint fast by acknowledging Stripe with a <code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">200 OK</code> immediately and dispatching the processing onto a dedicated Redis / Laravel Horizon queue worker.
+                    </li>
+                </ol>
+
+                <!-- Inline Tools Callout -->
+                <div class="my-8 p-6 rounded-2xl bg-blue-950/30 border border-blue-500/30 space-y-3">
+                    <div class="text-[11px] font-bold uppercase tracking-widest text-blue-400">Companion Client-Side Tools</div>
+                    <h3 class="text-lg font-bold text-white">Scaffold DTOs &amp; Verify Webhook Signatures Locally</h3>
+                    <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+                        Paste a sample Stripe event payload into our <strong>JSON to PHP 8.2+ Readonly DTO Generator</strong> to scaffold typed boundary classes in seconds, or debug <code class="text-cyan-300">Stripe-Signature</code> HMAC-SHA256 headers offline in our <strong>Webhook HMAC Debugger</strong>.
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-1">
+                        <a href="https://tools.gulfaraz.me/tools/json-to-laravel-dto.html" target="_blank" rel="noopener"
+                           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors">
+                            JSON to Readonly DTO Generator &rarr;
+                        </a>
+                        <a href="https://tools.gulfaraz.me/tools/webhook-hmac-tester.html" target="_blank" rel="noopener"
+                           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-700 hover:bg-slate-800 text-slate-200 text-xs font-semibold transition-colors">
+                            Webhook HMAC Debugger &nearr;
+                        </a>
+                    </div>
+                </div>
+
+                <p>
+                    By separating routing (<code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">WebhookDispatcher</code>), boundary parsing (<code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">InvoicePaidDTO</code>), persistence (<code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">BillingCustomerRepositoryInterface</code>), and domain rules (<code class="bg-slate-900 border border-slate-800 text-blue-300 px-1.5 py-0.5 rounded text-xs">WalletService</code>), every class in your billing pipeline gains a single, testable responsibility. Adding new Stripe events becomes predictable, unit testing requires zero HTTP mocking, and your core wallet logic stays completely decoupled from Stripe&rsquo;s payload format.
+                </p>
+
+                <div class="pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs">
+                    <a href="/blog/securing-laravel-rest-apis.html" class="text-blue-400 hover:underline">&larr; Securing Laravel REST APIs &amp; Webhooks</a>
+                    <a href="/blog/php-82-readonly-dtos-in-laravel.html" class="text-blue-400 hover:underline">Replacing Arrays with PHP 8.2+ Readonly DTOs &rarr;</a>
+                </div>
+            </div>
+
+            <div class="mt-14 p-6 rounded-3xl bg-slate-900/40 border border-slate-800 flex flex-col sm:flex-row items-center gap-6">
+                <img src="/gulfaraz.jpg" alt="Gulfaraz Arshad" class="w-16 h-16 rounded-full object-cover border-2 border-blue-500/40">
+                <div>
+                    <h3 class="text-base font-bold text-white mb-1">Written by Gulfaraz Arshad</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Software Developer at Cruise Brains specializing in Laravel, PHP 8.4, MySQL 8.4 performance optimization, and high-throughput API architectures. Explore free browser utilities at <a href="https://tools.gulfaraz.me/" class="text-blue-400 hover:underline">tools.gulfaraz.me</a>.
+                    </p>
+                </div>
+            </div>
+        </article>
+    </main>
+
+    <footer class="py-10 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-6 text-slate-500 text-xs">
+        <div class="flex flex-col gap-2">
+            <span>&copy; 2026 Gulfaraz Arshad &mdash; Multan, Pakistan</span>
+            <span class="flex items-center gap-2">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                B.B. Information Technology Student @ VU Pakistan
+            </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-5">
+            <a href="/blog/" class="hover:text-slate-300 transition-colors">Blog</a>
+            <a href="https://tools.gulfaraz.me/" target="_blank" rel="noopener" class="hover:text-slate-300 transition-colors">Dev Tools</a>
+            <a href="/about.html" class="hover:text-slate-300 transition-colors">About</a>
+            <a href="/terms.html" class="hover:text-slate-300 transition-colors">Terms</a>
+            <a href="/privacy-policy.html" class="hover:text-slate-300 transition-colors">Privacy Policy</a>
+            <a href="https://github.com/gulfaraz-arshad" target="_blank" rel="noopener" class="hover:text-slate-300 transition-colors">GitHub</a>
+        </div>
+    </footer>
+
+</div>
+
+</body>
+</html>
